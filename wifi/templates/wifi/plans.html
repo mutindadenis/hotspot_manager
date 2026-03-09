@@ -1,0 +1,213 @@
+{% extends "wifi/base.html" %}
+{% load static %}
+
+{% block title %}Buy a Voucher - Theedon WiFi{% endblock %}
+
+{% block content %}
+
+<!-- ===== BACKGROUND VIDEO ===== -->
+<div class="fixed inset-0 -z-10 overflow-hidden">
+    <video autoplay muted loop playsinline
+           class="w-full h-full object-cover">
+        <source src="{% static 'wifi/videos/bg.mp4' %}" type="video/mp4">
+    </video>
+
+    <!-- dark overlay -->
+    <div class="absolute inset-0 bg-black/60"></div>
+</div>
+
+<!-- ===== CURSOR GLOW ===== -->
+<div id="cursor-glow"
+     class="pointer-events-none fixed top-0 left-0
+            w-[320px] h-[320px] rounded-full
+            bg-indigo-500/30 blur-3xl
+            z-50 opacity-80 hidden md:block">
+</div>
+
+<div class="min-h-screen py-10 px-4 sm:px-6 lg:px-8 relative">
+    <div class="max-w-[1600px] mx-auto">
+
+        <!-- ===== HEADER ===== -->
+        <div class="text-center mb-10 sm:mb-14">
+            <h1 class="text-4xl sm:text-5xl md:text-6xl font-extrabold text-white tracking-tight">
+                Our Packages 🔥
+            </h1>
+            <p class="mt-4 text-lg sm:text-xl text-gray-200 max-w-3xl mx-auto">
+                Select a package, enter your phone number, pay with M-Pesa, get voucher instantly
+            </p>
+        </div>
+
+        <!-- ===== GRID ===== -->
+        <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-5 gap-5">
+
+            {% for pkg in packages %}
+            <div class="relative rounded-2xl overflow-hidden
+                        bg-white/10 backdrop-blur-xl border border-white/20
+                        shadow-xl hover:shadow-2xl
+                        transition-all duration-300 hover:-translate-y-1">
+
+                <!-- HEADER COLORS -->
+                <div class="p-3 text-center text-white
+                    {% if forloop.counter0|divisibleby:8 %}bg-purple-600
+                    {% elif forloop.counter0|divisibleby:7 %}bg-orange-500
+                    {% elif forloop.counter0|divisibleby:6 %}bg-indigo-600
+                    {% elif forloop.counter0|divisibleby:5 %}bg-green-600
+                    {% elif forloop.counter0|divisibleby:4 %}bg-pink-500
+                    {% elif forloop.counter0|divisibleby:3 %}bg-red-500
+                    {% elif forloop.counter0|divisibleby:2 %}bg-cyan-500
+                    {% else %}bg-yellow-500
+                    {% endif %}">
+                    <h3 class="text-lg font-bold mb-1">{{ pkg.name }}</h3>
+                    <p class="text-2xl font-black">
+                        KSh {{ pkg.price_ksh }}
+                        <span class="text-sm font-normal">/-</span>
+                    </p>
+                </div>
+
+                <!-- BODY -->
+                <div class="p-4 text-center flex flex-col justify-between h-[12rem]">
+
+                    <p class="text-base font-bold text-white mb-1">
+                        {% if pkg.data_gb == "Unlimited" %}
+                            Unlimited Data
+                        {% else %}
+                            {{ pkg.data_gb }} GB
+                        {% endif %}
+                    </p>
+
+                    <p class="text-sm font-semibold text-gray-300 mb-2">
+                        {% if pkg.time_hours == 24 %}
+                            Daily
+                        {% elif pkg.time_hours == 168 %}
+                            Weekly
+                        {% else %}
+                            Monthly
+                        {% endif %}
+                    </p>
+
+                    <!-- FORM -->
+                    <div class="package-form hidden mt-2" id="form-{{ pkg.id }}">
+                        <input type="tel"
+                               name="phone"
+                               required
+                               placeholder="2547XXXXXXXX"
+                               pattern="254[0-9]{9}"
+                               class="w-full p-2 border border-gray-300 rounded-lg
+                                      text-center text-sm focus:ring-2
+                                      focus:ring-indigo-500 mb-2">
+
+                        <input type="hidden" name="package_id" value="{{ pkg.id }}">
+
+                        <button type="button"
+                                class="pay-btn w-full bg-green-600 hover:bg-green-700
+                                       text-white font-bold py-2 rounded-full
+                                       text-sm shadow-lg transition">
+                            Pay with M-Pesa
+                        </button>
+
+                        <div class="result mt-2 text-sm font-medium"></div>
+                    </div>
+
+                    <button type="button"
+                            class="show-form-btn mt-2 text-indigo-300
+                                   font-semibold text-sm hover:text-white transition">
+                        Click to Buy
+                    </button>
+                </div>
+            </div>
+            {% endfor %}
+        </div>
+    </div>
+</div>
+
+<!-- ================= JS ================= -->
+
+<script>
+/* ===== CURSOR FOLLOW ===== */
+const glow = document.getElementById('cursor-glow');
+
+document.addEventListener('mousemove', (e) => {
+    glow.style.transform =
+        `translate(${e.clientX - 160}px, ${e.clientY - 160}px)`;
+});
+
+
+/* ===== TOGGLE FORM ===== */
+document.querySelectorAll('.show-form-btn').forEach(btn => {
+    btn.addEventListener('click', function () {
+        const form = this.previousElementSibling;
+        form.classList.remove('hidden');
+        this.classList.add('hidden');
+    });
+});
+
+
+/* ===== PAY BUTTON (Prevent Double Click) ===== */
+document.querySelectorAll('.pay-btn').forEach(btn => {
+    btn.addEventListener('click', async function () {
+
+        if (this.disabled) return; // 🛑 prevent double click
+        this.disabled = true;
+        this.innerText = "Processing...";
+
+        const form = this.closest('.package-form');
+        const result = form.querySelector('.result');
+
+        result.innerHTML =
+            '<p class="text-blue-400 animate-pulse">Sending payment request...</p>';
+
+        const formData = new FormData();
+        form.querySelectorAll('input').forEach(input => {
+            formData.append(input.name, input.value);
+        });
+
+        try {
+            const response = await fetch('/buy/', {
+                method: 'POST',
+                body: formData,
+                headers: {
+                    'X-CSRFToken': '{{ csrf_token }}'
+                }
+            });
+
+            const data = await response.json();
+
+            if (data.status === 'success') {
+                result.innerHTML =
+                    `<p class="text-green-400 font-bold">${data.message}</p>`;
+            } else {
+                result.innerHTML =
+                    `<p class="text-red-400">${data.message}</p>`;
+                this.disabled = false;
+                this.innerText = "Pay with M-Pesa";
+            }
+
+        } catch (err) {
+            result.innerHTML =
+                `<p class="text-red-400">Network error: ${err.message}</p>`;
+            this.disabled = false;
+            this.innerText = "Pay with M-Pesa";
+        }
+    });
+});
+
+
+/* ===== PHONE AUTO FORMAT ===== */
+document.addEventListener('input', function(e) {
+    if (e.target.name === 'phone') {
+        let value = e.target.value.replace(/\D/g, '');
+
+        if (value.startsWith('07')) {
+            value = '254' + value.substring(1);
+        }
+
+        if (value.startsWith('7')) {
+            value = '254' + value;
+        }
+
+        e.target.value = value;
+    }
+});
+</script>
+
+{% endblock %}

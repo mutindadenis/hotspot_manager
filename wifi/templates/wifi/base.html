@@ -1,0 +1,91 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>{% block title %}Theedon WiFi{% endblock %}</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css">
+</head>
+
+<body class="min-h-screen flex flex-col bg-black overflow-x-hidden">
+
+  <!-- ✅ Global Background Video (Visible on all pages) -->
+  <div class="fixed inset-0 -z-10 overflow-hidden">
+      <video autoplay muted loop playsinline preload="auto" class="w-full h-full object-cover opacity-50">
+          <source src="{% static 'videos/bg.mp4' %}" type="video/mp4">
+      </video>
+      <!-- Dark overlay for readability -->
+      <div class="absolute inset-0 bg-black/3"></div>
+  </div>
+
+  <!-- ✅ Floating WhatsApp Button -->
+  <a href="https://wa.me/254793797856?text=Hello%20Theedon%20WiFi%20Support"
+     target="_blank"
+     class="fixed bottom-6 right-6 z-50 group">
+      <div class="relative flex items-center justify-center w-14 h-14 rounded-full bg-green-500 shadow-2xl hover:scale-110 transition">
+          <span class="absolute inline-flex h-full w-full rounded-full bg-green-400 opacity-60 animate-ping"></span>
+          <i class="fab fa-whatsapp text-white text-2xl relative"></i>
+      </div>
+  </a>
+
+  <!-- Header -->
+  <header class="bg-indigo-700/90 backdrop-blur-md text-white shadow relative z-30">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-4 flex items-center justify-between">
+      
+      <!-- Logo + Site Name -->
+      <a href="{% url 'home' %}" class="flex items-center space-x-3 group">
+  <!-- Fixed Path: removed 'wifi/' prefix -->
+  <div class="bg-white/20 p-1 rounded-lg backdrop-blur-sm group-hover:bg-white/40 transition">
+    <img src="{% static 'images/wifilogo.png' %}" 
+         alt="Theedon WiFi Logo" 
+         class="h-10 w-10 object-contain">
+  </div>
+  <h1 class="text-2xl font-black tracking-tighter text-white">THEEDON WIFI</h1>
+</a>
+
+      <!-- Desktop Navigation -->
+      <nav class="hidden md:flex space-x-6">
+        <a href="{% url 'home' %}" class="hover:underline">Home</a>
+        <a href="/plans/" class="hover:underline">Plans</a>
+        <a href="/help/" class="hover:underline">Help</a>
+      </nav>
+
+      <!-- Mobile Hamburger Menu -->
+      <div class="md:hidden">
+        <button id="mobileMenuBtn" class="focus:outline-none">
+          <i class="fas fa-bars text-2xl"></i>
+        </button>
+      </div>
+    </div>
+
+    <!-- Mobile Menu -->
+    <nav id="mobileMenu" class="hidden bg-indigo-700 px-4 pb-4 md:hidden space-y-2">
+      <a href="{% url 'home' %}" class="block hover:underline text-white">Home</a>
+      <a href="/plans/" class="block hover:underline text-white">Plans</a>
+      <a href="/help/" class="block hover:underline text-white">Help</a>
+    </nav>
+  </header>
+
+  <!-- Main content area -->
+  <main class="flex-grow relative z-20">
+    {% block content %}{% endblock %}
+  </main>
+
+  <!-- Footer -->
+  <footer class="bg-gray-900/90 backdrop-blur-md text-white py-6 text-center relative z-30">
+    <p>© 2026 Theedon WiFi • Nairobi</p>
+  </footer>
+
+  <!-- Mobile menu toggle script -->
+  <script>
+    const mobileMenuBtn = document.getElementById('mobileMenuBtn');
+    const mobileMenu = document.getElementById('mobileMenu');
+    mobileMenuBtn.addEventListener('click', () => {
+      mobileMenu.classList.toggle('hidden');
+    });
+  </script>
+
+</body>
+</html>

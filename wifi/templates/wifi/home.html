@@ -1,0 +1,311 @@
+{% extends "wifi/base.html" %}
+{% load static %}
+
+{% block title %}Theedon WiFi - Fast & Affordable{% endblock %}
+
+{% block content %}
+<div class="relative min-h-screen overflow-hidden">
+
+    <!-- 🎬 Background Video -->
+    <video autoplay muted loop playsinline
+           class="absolute inset-0 w-full h-full object-cover z-0">
+        <source src="{% static 'wifi/videos/bg.mp4' %}" type="video/mp4">
+    </video>
+
+    <!-- 🌑 Dark overlay -->
+    <div class="absolute inset-0 bg-black/60 z-10"></div>
+
+    <!-- ✨ Cursor Glow -->
+    <div id="cursorGlow"
+         class="pointer-events-none fixed w-72 h-72 rounded-full
+                bg-indigo-500/30 blur-3xl opacity-0
+                transition-opacity duration-300 z-30">
+    </div>
+
+    <!-- 🌐 Page Content -->
+    <div class="relative z-20">
+
+        <!-- ================= HERO ================= -->
+        <section class="max-w-7xl mx-auto px-6 py-14 sm:py-16 text-center">
+
+            <h1 class="text-3xl sm:text-5xl md:text-6xl font-extrabold text-white tracking-tight">
+                Theedon WiFi 
+            </h1>
+
+            <p class="mt-5 text-base sm:text-xl md:text-2xl text-gray-200 max-w-3xl mx-auto">
+                Fast. Reliable. Affordable internet access.
+                Buy package via M-Pesa and connect instantly.
+            </p>
+
+            <div class="mt-8 flex flex-col sm:flex-row gap-4 justify-center">
+
+                <a href="{% url 'plans' %}"
+                   class="bg-indigo-600 hover:bg-indigo-700 text-white font-bold
+                          px-8 py-3 sm:px-10 sm:py-4 rounded-full text-base sm:text-lg
+                          shadow-2xl transition transform hover:scale-105">
+                    Buy Internet Bundle
+                </a>
+
+                <button id="checkStatusBtn"
+                    type="button"
+                    class="bg-white/90 backdrop-blur border-2 border-indigo-400
+                           text-indigo-700 font-bold px-8 py-3 sm:px-10 sm:py-4
+                           rounded-full text-base sm:text-lg hover:bg-white transition shadow-xl">
+                    🛜 Check Connection
+                </button>
+
+            </div>
+        </section>
+
+        <!-- ================= FEATURES ================= -->
+        <section class="max-w-6xl mx-auto px-6 pb-16 sm:pb-20">
+            <div class="grid sm:grid-cols-2 md:grid-cols-3 gap-6 sm:gap-8">
+
+                <!-- ⚡ Feature -->
+                <div class="bg-white/20 backdrop-blur-md rounded-2xl shadow-2xl
+                            p-6 sm:p-8 text-center hover:shadow-3xl transition
+                            border border-white/30">
+                    <div class="text-4xl mb-3">⚡</div>
+                    <h3 class="text-lg sm:text-xl font-bold mb-2 text-white">
+                        Lightning Fast
+                    </h3>
+                    <p class="text-gray-200 text-sm sm:text-base">
+                        Enjoy high-speed internet for streaming, gaming and browsing.
+                    </p>
+                </div>
+
+                <!-- 💎 M-PESA PREMIUM -->
+                <div class="relative group rounded-3xl p-[1px]
+                            bg-gradient-to-br from-green-400 via-emerald-500 to-green-600
+                            hover:scale-[1.03] transition-all duration-500">
+
+                    <div class="absolute -inset-1 bg-gradient-to-r
+                                from-green-400 via-emerald-500 to-green-600
+                                rounded-3xl blur-lg opacity-40
+                                group-hover:opacity-70 transition duration-500"></div>
+
+                    <div class="relative bg-white/15 backdrop-blur-xl rounded-3xl
+                                p-6 sm:p-8 text-center border border-white/30
+                                shadow-2xl overflow-hidden">
+
+                        <div class="flex justify-center mb-4">
+                            <div class="relative">
+                                <span class="absolute inset-0 rounded-full
+                                            bg-green-400/40 blur-md animate-ping"></span>
+
+                                <div class="relative bg-white rounded-full p-3 shadow-xl">
+                                    <!-- ✅ Corrected Path: removed 'wifi/' prefix -->
+                                    <img src="{% static 'images/mpesa.png' %}"
+                                        alt="M-Pesa"
+                                        class="h-10 sm:h-12 w-auto object-contain">
+                                </div>
+                            </div>
+</div>
+
+
+                        <h3 class="text-lg sm:text-xl font-bold mb-2 text-white tracking-wide">
+                            Easy M-Pesa Pay
+                        </h3>
+
+                        <p class="text-gray-200 text-sm sm:text-base leading-relaxed">
+                            Pay instantly via STK Push and get connected in seconds.
+                        </p>
+
+                    </div>
+                </div>
+
+                <!-- 📶 Feature -->
+                <div class="bg-white/20 backdrop-blur-md rounded-2xl shadow-2xl
+                            p-6 sm:p-8 text-center hover:shadow-3xl transition
+                            border border-white/30">
+                    <div class="text-4xl mb-3">🛜</div>
+                    <h3 class="text-lg sm:text-xl font-bold mb-2 text-white">
+                        Reliable Network
+                    </h3>
+                    <p class="text-gray-200 text-sm sm:text-base">
+                        Stable connection for homes and businesses.
+                    </p>
+                </div>
+
+            </div>
+        </section>
+
+    </div>
+
+    <!-- ================= STATUS MODAL ================= -->
+    <div id="statusModal"
+         class="fixed inset-0 bg-black/60 hidden items-center justify-center z-50">
+
+        <div class="bg-white rounded-2xl shadow-2xl p-6 sm:p-8
+                    max-w-md w-full mx-4 text-center">
+
+            <h3 class="text-xl sm:text-2xl font-bold text-indigo-700 mb-4">
+                Connection Status
+            </h3>
+
+            <div id="statusResult" class="text-base sm:text-lg text-gray-700">
+                Checking your connection...
+            </div>
+
+            <button id="closeModal"
+                class="mt-6 bg-indigo-600 hover:bg-indigo-700 text-white
+                       font-bold px-6 py-3 rounded-lg">
+                Close
+            </button>
+        </div>
+    </div>
+
+
+</div>
+
+<!-- ================= PREMIUM SCRIPT ================= -->
+<script>
+document.addEventListener("DOMContentLoaded", function () {
+
+    // ===== Cursor Glow =====
+    const glow = document.getElementById("cursorGlow");
+    if (glow) {
+        document.addEventListener("mousemove", (e) => {
+            glow.style.opacity = "1";
+            glow.style.transform =
+                `translate(${e.clientX - 144}px, ${e.clientY - 144}px)`;
+        });
+
+        document.addEventListener("mouseleave", () => {
+            glow.style.opacity = "0";
+        });
+    }
+
+    // ===== Modal Elements =====
+    const statusBtn = document.getElementById("checkStatusBtn");
+    const modal = document.getElementById("statusModal");
+    const closeModal = document.getElementById("closeModal");
+    const statusResult = document.getElementById("statusResult");
+
+    let trafficInterval = null;
+
+    if (statusBtn) {
+        statusBtn.addEventListener("click", async function () {
+
+            modal.classList.remove("hidden");
+            modal.classList.add("flex");
+
+            statusResult.innerHTML =
+                '<span class="text-blue-600">🔎 Checking network status...</span>';
+
+            try {
+                const response = await fetch("/api/network-status/");
+                const data = await response.json();
+
+                // ===== CONNECTED =====
+                if (data.connected) {
+
+                    statusResult.innerHTML = `
+                        <div class="space-y-3">
+                            <div class="text-green-600 font-bold text-lg">
+                                ✅ Connected
+                            </div>
+
+                            <div id="trafficBox"
+                                 class="bg-gray-100 rounded-xl p-4 text-sm">
+                                📡 Monitoring traffic...
+                            </div>
+                        </div>
+                    `;
+
+                    startTrafficMonitor();
+                }
+
+                // ===== NOT CONNECTED =====
+                else {
+
+                    if (data.has_voucher) {
+                        statusResult.innerHTML = `
+                            <div class="space-y-3">
+                                <div class="text-yellow-600 font-bold">
+                                    ⚠️ Not connected
+                                </div>
+
+                                <div class="text-gray-700">
+                                    🎫 Active voucher detected
+                                </div>
+
+                                <button onclick="location.href='/connect/'"
+                                    class="bg-indigo-600 hover:bg-indigo-700
+                                           text-white px-5 py-2 rounded-lg font-bold">
+                                    Connect Now
+                                </button>
+                            </div>
+                        `;
+                    } else {
+                        statusResult.innerHTML = `
+                            <div class="space-y-3">
+                                <div class="text-red-600 font-bold">
+                                    ❌ Not connected
+                                </div>
+
+                                <div class="text-gray-700">
+                                    No active voucher found.
+                                </div>
+
+                                <a href="/plans/"
+                                   class="inline-block bg-green-600 hover:bg-green-700
+                                          text-white px-5 py-2 rounded-lg font-bold">
+                                    Buy Package
+                                </a>
+                            </div>
+                        `;
+                    }
+                }
+
+            } catch (err) {
+                statusResult.innerHTML =
+                    '<span class="text-yellow-600 font-bold">⚠️ Unable to check status</span>';
+            }
+        });
+    }
+
+    // ===== Traffic Monitor =====
+    function startTrafficMonitor() {
+        clearInterval(trafficInterval);
+
+        trafficInterval = setInterval(async () => {
+            try {
+                const res = await fetch("/api/network-status/");
+                const data = await res.json();
+
+                const box = document.getElementById("trafficBox");
+                if (!box) return;
+
+                box.innerHTML = `
+                    <div class="flex justify-between">
+                        <span>⬇ Download:</span>
+                        <span class="font-bold text-indigo-600">
+                            ${data.download_kbps ?? 0} kbps
+                        </span>
+                    </div>
+
+                    <div class="flex justify-between mt-2">
+                        <span>⬆ Upload:</span>
+                        <span class="font-bold text-green-600">
+                            ${data.upload_kbps ?? 0} kbps
+                        </span>
+                    </div>
+                `;
+            } catch {}
+        }, 2000);
+    }
+
+    // ===== Close Modal =====
+    if (closeModal) {
+        closeModal.addEventListener("click", () => {
+            modal.classList.add("hidden");
+            modal.classList.remove("flex");
+            clearInterval(trafficInterval);
+        });
+    }
+
+});
+</script>
+
+{% endblock %}

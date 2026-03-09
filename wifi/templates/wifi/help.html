@@ -1,0 +1,136 @@
+{% extends "wifi/base.html" %}
+{% load static %}
+
+{% block title %}Help & Support - Theedon WiFi{% endblock %}
+
+{% block content %}
+<div class="relative min-h-screen overflow-hidden">
+
+    <!-- 🎬 Background Video -->
+    <video autoplay muted loop playsinline
+           class="absolute inset-0 w-full h-full object-cover z-0">
+        <source src="{% static 'wifi/videos/bg.mp4' %}" type="video/mp4">
+    </video>
+
+    <!-- 🌑 Dark overlay -->
+    <div class="absolute inset-0 bg-black/50 z-10"></div>
+
+    <!-- 📄 Page Content -->
+    <div class="relative z-20 py-12 px-4 sm:px-6 lg:px-8 max-w-6xl mx-auto">
+
+        <!-- Header -->
+        <div class="text-center mb-12">
+            <h1 class="text-4xl sm:text-5xl font-extrabold text-white">
+                Help & Support 
+            </h1>
+            <p class="mt-4 text-lg text-gray-200 max-w-2xl mx-auto">
+                Need assistance? Find answers below or contact us directly.
+            </p>
+        </div>
+
+        <!-- Contact Cards -->
+        <div class="grid grid-cols-1 md:grid-cols-3 gap-6 mb-14">
+
+            <!-- Phone -->
+            <div class="bg-white/20 backdrop-blur-md rounded-2xl p-6 text-center
+                        shadow-2xl border border-white/30">
+                <i class="fas fa-phone text-3xl text-green-400 mb-3"></i>
+                <h3 class="text-xl font-bold text-white">Call Us</h3>
+                <p class="text-gray-200 mt-2">+254 712 345 678</p>
+            </div>
+
+            <!-- WhatsApp -->
+            <div class="bg-white/20 backdrop-blur-md rounded-2xl p-6 text-center
+                        shadow-2xl border border-white/30">
+                <i class="fab fa-whatsapp text-3xl text-green-400 mb-3"></i>
+                <h3 class="text-xl font-bold text-white">WhatsApp</h3>
+                <p class="text-gray-200 mt-2">Chat with support</p>
+            </div>
+
+            <!-- Email -->
+            <div class="bg-white/20 backdrop-blur-md rounded-2xl p-6 text-center
+                        shadow-2xl border border-white/30">
+                <i class="fas fa-envelope text-3xl text-indigo-300 mb-3"></i>
+                <h3 class="text-xl font-bold text-white">Email</h3>
+                <p class="text-gray-200 mt-2">support@theedonwifi.co.ke</p>
+            </div>
+        </div>
+
+        <!-- FAQ Section -->
+        <div class="bg-white/20 backdrop-blur-md rounded-2xl p-6 sm:p-8
+                    shadow-2xl border border-white/30">
+
+            <h2 class="text-2xl sm:text-3xl font-bold text-white mb-6 text-center">
+                Frequently Asked Questions
+            </h2>
+
+            <div class="space-y-4">
+
+                <!-- FAQ Item -->
+                <div class="faq-item border-b border-white/30 pb-3">
+                    <button class="faq-question w-full text-left text-lg font-semibold text-white flex justify-between items-center">
+                        How do I pay for WiFi?
+                        <span class="faq-icon">+</span>
+                    </button>
+                    <div class="faq-answer hidden text-gray-200 mt-2">
+                        Select a package, enter your phone number, and click Pay with M-Pesa.
+                        You will receive a prompt on your phone to complete payment.
+                    </div>
+                </div>
+
+                <!-- FAQ Item -->
+                <div class="faq-item border-b border-white/30 pb-3">
+                    <button class="faq-question w-full text-left text-lg font-semibold text-white flex justify-between items-center">
+                        How do I connect after payment?
+                        <span class="faq-icon">+</span>
+                    </button>
+                    <div class="faq-answer hidden text-gray-200 mt-2">
+                        After payment confirmation, you will receive a voucher code.
+                        Connect to THEEDON WIFI and enter the voucher when prompted.
+                    </div>
+                </div>
+
+                <!-- FAQ Item -->
+                <div class="faq-item border-b border-white/30 pb-3">
+                    <button class="faq-question w-full text-left text-lg font-semibold text-white flex justify-between items-center">
+                        I paid but internet is not working
+                        <span class="faq-icon">+</span>
+                    </button>
+                    <div class="faq-answer hidden text-gray-200 mt-2">
+                        Please wait up to 2 minutes for activation. If still not working,
+                        contact support via WhatsApp or phone.
+                    </div>
+                </div>
+
+                <!-- FAQ Item -->
+                <div class="faq-item">
+                    <button class="faq-question w-full text-left text-lg font-semibold text-white flex justify-between items-center">
+                        How can I reach support quickly?
+                        <span class="faq-icon">+</span>
+                    </button>
+                    <div class="faq-answer hidden text-gray-200 mt-2">
+                        The fastest way is via WhatsApp or direct phone call.
+                        Our team is available daily.
+                    </div>
+                </div>
+
+            </div>
+        </div>
+
+    </div>
+</div>
+
+<!-- FAQ Script -->
+<script>
+document.querySelectorAll('.faq-question').forEach(btn => {
+    btn.addEventListener('click', () => {
+        const answer = btn.nextElementSibling;
+        const icon = btn.querySelector('.faq-icon');
+
+        answer.classList.toggle('hidden');
+        icon.textContent = answer.classList.contains('hidden') ? '+' : '−';
+    });
+});
+</script>
+
+{% endblock %}
