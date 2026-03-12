@@ -4,36 +4,37 @@
 {% block title %}Buy a Voucher - Theedon WiFi{% endblock %}
 
 {% block content %}
+<div class="relative min-h-screen overflow-hidden">
 
-<!-- ===== BACKGROUND VIDEO ===== -->
-<div class="fixed inset-0 -z-10 overflow-hidden">
+    <!-- 🎬 Background Video (Matches Home) -->
     <video autoplay muted loop playsinline
-           class="w-full h-full object-cover">
+           class="absolute inset-0 w-full h-full object-cover z-0">
         <source src="{% static 'wifi/videos/bg.mp4' %}" type="video/mp4">
     </video>
 
-    <!-- dark overlay -->
-    <div class="absolute inset-0 bg-black/60"></div>
-</div>
+    <!-- 🌑 Dark overlay (Matches Home) -->
+    <div class="absolute inset-0 bg-black/60 z-10"></div>
 
-<!-- ===== CURSOR GLOW ===== -->
-<div id="cursor-glow"
-     class="pointer-events-none fixed top-0 left-0
-            w-[320px] h-[320px] rounded-full
-            bg-indigo-500/30 blur-3xl
-            z-50 opacity-80 hidden md:block">
-</div>
+    <!-- ✨ Cursor Glow (Matches Home) -->
+    <div id="cursorGlow"
+         class="pointer-events-none fixed w-72 h-72 rounded-full
+                bg-indigo-500/30 blur-3xl opacity-0
+                transition-opacity duration-300 z-30">
+    </div>
 
-<div class="min-h-screen py-10 px-4 sm:px-6 lg:px-8 relative">
-    <div class="max-w-[1600px] mx-auto">
+    <!-- 🌐 Page Content -->
+    <div class="relative z-20 py-10 px-4 sm:px-6 lg:px-8 max-w-[1600px] mx-auto">
+
+        <!-- CSRF Token for JavaScript Fetch -->
+        {% csrf_token %}
 
         <!-- ===== HEADER ===== -->
         <div class="text-center mb-10 sm:mb-14">
             <h1 class="text-4xl sm:text-5xl md:text-6xl font-extrabold text-white tracking-tight">
-                Our Packages 🔥
+                 𝐎𝐮𝐫 𝐏𝐚𝐜𝐤𝐚𝐠𝐞𝐬
             </h1>
             <p class="mt-4 text-lg sm:text-xl text-gray-200 max-w-3xl mx-auto">
-                Select a package, enter your phone number, pay with M-Pesa, get voucher instantly
+                Select a package, enter your phone number, pay with M-Pesa, get connected instantly!
             </p>
         </div>
 
@@ -64,37 +65,30 @@
                     </p>
                 </div>
 
-                <!-- BODY -->
-                <div class="p-4 text-center flex flex-col justify-between h-[12rem]">
+                <!-- BODY (Reduced height before click: changed from h-[13rem] to min-h-[9rem]) -->
+                <div class="p-4 text-center flex flex-col justify-between min-h-[9rem]">
 
-                    <p class="text-base font-bold text-white mb-1">
-                        {% if pkg.data_gb == "Unlimited" %}
-                            Unlimited Data
-                        {% else %}
-                            {{ pkg.data_gb }} GB
-                        {% endif %}
-                    </p>
+                    <div>
+                        <p class="text-base font-bold text-white mb-1">
+                            {{ pkg.display_data }}
+                        </p>
 
-                    <p class="text-sm font-semibold text-gray-300 mb-2">
-                        {% if pkg.time_hours == 24 %}
-                            Daily
-                        {% elif pkg.time_hours == 168 %}
-                            Weekly
-                        {% else %}
-                            Monthly
-                        {% endif %}
-                    </p>
+                        <p class="text-sm font-semibold text-gray-300 mb-2">
+                            {% if pkg.time_hours == 24 %}Daily
+                            {% elif pkg.time_hours == 168 %}Weekly
+                            {% else %}Monthly{% endif %}
+                        </p>
+                    </div>
 
-                    <!-- FORM -->
+                    <!-- FORM CONTAINER (Card will expand when this shows) -->
                     <div class="package-form hidden mt-2" id="form-{{ pkg.id }}">
                         <input type="tel"
                                name="phone"
                                required
                                placeholder="2547XXXXXXXX"
-                               pattern="254[0-9]{9}"
                                class="w-full p-2 border border-gray-300 rounded-lg
                                       text-center text-sm focus:ring-2
-                                      focus:ring-indigo-500 mb-2">
+                                      focus:ring-indigo-500 mb-2 text-black">
 
                         <input type="hidden" name="package_id" value="{{ pkg.id }}">
 
@@ -105,9 +99,10 @@
                             Pay with M-Pesa
                         </button>
 
-                        <div class="result mt-2 text-sm font-medium"></div>
+                        <div class="result mt-2 text-xs font-medium min-h-[15px]"></div>
                     </div>
 
+                    <!-- TRIGGER BUTTON -->
                     <button type="button"
                             class="show-form-btn mt-2 text-indigo-300
                                    font-semibold text-sm hover:text-white transition">
@@ -120,94 +115,83 @@
     </div>
 </div>
 
-<!-- ================= JS ================= -->
-
 <script>
-/* ===== CURSOR FOLLOW ===== */
-const glow = document.getElementById('cursor-glow');
-
-document.addEventListener('mousemove', (e) => {
-    glow.style.transform =
-        `translate(${e.clientX - 160}px, ${e.clientY - 160}px)`;
-});
-
-
-/* ===== TOGGLE FORM ===== */
-document.querySelectorAll('.show-form-btn').forEach(btn => {
-    btn.addEventListener('click', function () {
-        const form = this.previousElementSibling;
-        form.classList.remove('hidden');
-        this.classList.add('hidden');
-    });
-});
-
-
-/* ===== PAY BUTTON (Prevent Double Click) ===== */
-document.querySelectorAll('.pay-btn').forEach(btn => {
-    btn.addEventListener('click', async function () {
-
-        if (this.disabled) return; // 🛑 prevent double click
-        this.disabled = true;
-        this.innerText = "Processing...";
-
-        const form = this.closest('.package-form');
-        const result = form.querySelector('.result');
-
-        result.innerHTML =
-            '<p class="text-blue-400 animate-pulse">Sending payment request...</p>';
-
-        const formData = new FormData();
-        form.querySelectorAll('input').forEach(input => {
-            formData.append(input.name, input.value);
+document.addEventListener("DOMContentLoaded", function () {
+    // ===== Cursor Glow (Match Home) =====
+    const glow = document.getElementById("cursorGlow");
+    if (glow) {
+        document.addEventListener("mousemove", (e) => {
+            glow.style.opacity = "1";
+            glow.style.transform = `translate(${e.clientX - 144}px, ${e.clientY - 144}px)`;
         });
+        document.addEventListener("mouseleave", () => {
+            glow.style.opacity = "0";
+        });
+    }
 
-        try {
-            const response = await fetch('/buy/', {
-                method: 'POST',
-                body: formData,
-                headers: {
-                    'X-CSRFToken': '{{ csrf_token }}'
-                }
+    // ===== Toggle Logic: Closes other forms when one opens =====
+    document.querySelectorAll('.show-form-btn').forEach(btn => {
+        btn.addEventListener('click', function () {
+            document.querySelectorAll('.package-form').forEach(form => {
+                form.classList.add('hidden');
+                form.querySelector('input[name="phone"]').value = '';
+                form.querySelector('.result').innerHTML = '';
+                const pb = form.querySelector('.pay-btn');
+                pb.disabled = false;
+                pb.innerText = "Pay with M-Pesa";
             });
+            document.querySelectorAll('.show-form-btn').forEach(b => b.classList.remove('hidden'));
 
-            const data = await response.json();
+            this.previousElementSibling.classList.remove('hidden');
+            this.classList.add('hidden');
+        });
+    });
 
-            if (data.status === 'success') {
-                result.innerHTML =
-                    `<p class="text-green-400 font-bold">${data.message}</p>`;
-            } else {
-                result.innerHTML =
-                    `<p class="text-red-400">${data.message}</p>`;
-                this.disabled = false;
-                this.innerText = "Pay with M-Pesa";
+    // ===== Pay Logic =====
+    document.querySelectorAll('.pay-btn').forEach(btn => {
+        btn.addEventListener('click', async function () {
+            const form = this.closest('.package-form');
+            const phone = form.querySelector('input[name="phone"]').value;
+            const result = form.querySelector('.result');
+            const csrf = document.querySelector('[name=csrfmiddlewaretoken]').value;
+
+            if (phone.length < 12) {
+                result.innerHTML = '<p class="text-red-400">Invalid phone number</p>';
+                return;
             }
 
-        } catch (err) {
-            result.innerHTML =
-                `<p class="text-red-400">Network error: ${err.message}</p>`;
+            this.disabled = true;
+            this.innerText = "Processing...";
+            result.innerHTML = '<p class="text-blue-400 animate-pulse">Requesting M-Pesa...</p>';
+
+            const formData = new FormData();
+            form.querySelectorAll('input').forEach(i => formData.append(i.name, i.value));
+
+            try {
+                const response = await fetch('/buy/', {
+                    method: 'POST',
+                    body: formData,
+                    headers: { 'X-CSRFToken': csrf }
+                });
+                const data = await response.json();
+                result.innerHTML = `<p class="${data.status === 'success' ? 'text-green-400' : 'text-red-400'} font-bold">${data.message}</p>`;
+            } catch (err) {
+                result.innerHTML = '<p class="text-red-400">Network error.</p>';
+            }
             this.disabled = false;
             this.innerText = "Pay with M-Pesa";
+        });
+    });
+
+    // ===== Auto-Format Phone =====
+    document.addEventListener('input', function(e) {
+        if (e.target.name === 'phone') {
+            let v = e.target.value.replace(/\D/g, '');
+            if (v.startsWith('0')) v = '254' + v.substring(1);
+            if (v.startsWith('7') || v.startsWith('1')) v = '254' + v;
+            e.target.value = v.substring(0, 12);
         }
     });
 });
-
-
-/* ===== PHONE AUTO FORMAT ===== */
-document.addEventListener('input', function(e) {
-    if (e.target.name === 'phone') {
-        let value = e.target.value.replace(/\D/g, '');
-
-        if (value.startsWith('07')) {
-            value = '254' + value.substring(1);
-        }
-
-        if (value.startsWith('7')) {
-            value = '254' + value;
-        }
-
-        e.target.value = value;
-    }
-});
 </script>
-
 {% endblock %}

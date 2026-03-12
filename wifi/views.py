@@ -6,35 +6,39 @@ from django_daraja.mpesa.core import MpesaClient
 
 from .models import Package, Payment, Voucher, generate_voucher_code
 
-
-# ----------------------------
-# Home & Info Pages
-# ----------------------------
 def home(request):
     return render(request, "wifi/home.html")
-
 
 def help_page(request):
     return render(request, 'wifi/help.html')
 
-
-# ----------------------------
-# Plans Page
-# ----------------------------
-# ----------------------------
-# Plans Page
-# ----------------------------
 def plans(request):
+    # Fetch active packages
     packages = Package.objects.filter(is_active=True).order_by('price_ksh')
+    
+    # Logic to convert small GB values to MB for display
+    for pkg in packages:
+        if pkg.data_gb == "Unlimited":
+            pkg.display_data = "Unlimited Data"
+        else:
+            try:
+                val = float(pkg.data_gb)
+                if val < 1:
+                    # e.g., 0.2929 -> 300 MB
+                    pkg.display_data = f"{int(val * 1024)} MB"
+                else:
+                    # e.g., 1.0 -> 1.0 GB
+                    pkg.display_data = f"{val} GB"
+            except (ValueError, TypeError):
+                pkg.display_data = f"{pkg.data_gb} GB"
 
     return render(request, 'wifi/plans.html', {'packages': packages})
 
-
-# ----------------------------
-# Buy Package (Mock + STK)
-# ----------------------------
 @csrf_exempt
-def buy(request):
+def buy_package(request):
+    """
+    This matches your path('buy/', views.buy_package) in urls.py
+    """
     if request.method != 'POST':
         return JsonResponse({'status': 'error', 'message': 'Method not allowed'}, status=405)
 
@@ -49,7 +53,7 @@ def buy(request):
     except Package.DoesNotExist:
         return JsonResponse({'status': 'error', 'message': 'Invalid package'}, status=400)
 
-    # Normalize phone number
+    # Normalize phone to 254...
     if not phone.startswith('254'):
         phone = '254' + phone.lstrip('0')
 
@@ -61,73 +65,38 @@ def buy(request):
         status="pending"
     )
 
-    # 🔥 DEV MODE — simulate success and create voucher
-    if not settings.MPESA_ENABLED:
+    # 🔥 DEV MODE - Simulate success if you don't have M-Pesa keys yet
+    # Set MPESA_ENABLED = False in settings.py to use this
+    if not getattr(settings, 'MPESA_ENABLED', False):
         payment.status = "success"
         payment.save()
-
         voucher = Voucher.objects.create(
             code=generate_voucher_code(),
-
             package=package,
             payment=payment
         )
-
         return JsonResponse({
             "status": "success",
-            "message": f"Payment simulated. Voucher: {voucher.code}"
+            "message": f"Dev Mode: Payment successful! Voucher: {voucher.code}"
         })
 
-    # 🔴 REAL STK Push
+    # 🔴 REAL STK Push (Requires M-Pesa keys in settings.py)
     try:
         cl = MpesaClient()
         callback_url = request.build_absolute_uri('/payment-callback/')
-
         response = cl.stk_push(
             phone_number=phone,
-            amount=package.price_ksh,
-            account_reference=f"V-{package.name}",
+            amount=int(package.price_ksh),
+            account_reference=f"V-{package.name[:12]}",
             transaction_desc=f"{package.name} voucher",
             callback_url=callback_url
         )
-
-        # Store pending info in session
-        request.session['pending'] = {
-            'package_id': package.id,
-            'phone': phone,
-            'checkout_id': response['CheckoutRequestID']
-        }
-
         return JsonResponse({
             'status': 'success',
-            'message': 'STK Push sent. Complete payment on your phone.'
+            'message': 'STK Push sent. Enter M-Pesa PIN on your phone.'
         })
     except Exception as e:
-        return JsonResponse({'status': 'error', 'message': str(e)}, status=400)
+        return JsonResponse({'status': 'error', 'message': f"M-Pesa Error: {str(e)}"}, status=400)
 
-
-# ----------------------------
-# Check Network / Connection
-# ----------------------------
 def check_connection(request):
-    """
-    Simple network status check.
-    You can later connect to MikroTik here.
-    """
-    return JsonResponse({
-        "status": "connected",
-        "message": "You are connected to Theedon WiFi"
-    })
-
-
-# ----------------------------
-# Check Voucher
-# ----------------------------
-def check_voucher(request):
-    """
-    Placeholder: Replace with actual logic to check active vouchers for user/device
-    """
-    has_active_voucher = False
-    return JsonResponse({
-        "active": has_active_voucher
-    })
+    return JsonResponse({"status": "connected", "message": "You are connected to Theedon WiFi"})
